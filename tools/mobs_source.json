@@ -1,0 +1,813 @@
+{
+  "version": "1.0.0",
+  "game": "WoW: Forever (Classic 1-60)",
+  "mobs": [
+    {
+      "id": 95,
+      "name": "Defias Smuggler",
+      "minLevel": 9,
+      "maxLevel": 10,
+      "mapID": 1436,
+      "subzone": "Jangolode Mine",
+      "spawns": [[45.4, 21.8], [43.2, 26.5]],
+      "rawCopper": 14,
+      "drops": [
+        { "id": 2589, "name": "Linen Cloth", "rate": 0.42, "vendor": 13 },
+        { "id": 159, "name": "Refreshing Spring Water", "rate": 0.14, "vendor": 1 },
+        { "id": 118, "name": "Minor Healing Potion", "rate": 0.04, "vendor": 5 }
+      ]
+    },
+    {
+      "id": 199,
+      "name": "Young Fleshripper",
+      "minLevel": 10,
+      "maxLevel": 11,
+      "mapID": 1436,
+      "subzone": "Furlbrow's Pumpkin Farm",
+      "spawns": [[52.6, 33.4], [47.8, 41.2]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 17056, "name": "Light Feather", "rate": 0.48, "vendor": 7 },
+        { "id": 6889, "name": "Small Egg", "rate": 0.35, "vendor": 4 },
+        { "id": 729, "name": "Stringy Vulture Meat", "rate": 0.38, "vendor": 4 }
+      ]
+    },
+    {
+      "id": 3107,
+      "name": "Durotar Tiger",
+      "minLevel": 7,
+      "maxLevel": 8,
+      "mapID": 1411,
+      "subzone": "Echo Isles",
+      "spawns": [[62.4, 81.2], [58.5, 76.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 2934, "name": "Ruined Leather Scraps", "rate": 0.35, "vendor": 7 },
+        { "id": 769, "name": "Chunk of Boar Meat", "rate": 0.30, "vendor": 3 },
+        { "id": 4865, "name": "Ruined Pelt", "rate": 0.45, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 3254,
+      "name": "Savannah Huntress",
+      "minLevel": 11,
+      "maxLevel": 12,
+      "mapID": 1413,
+      "subzone": "The Crossroads",
+      "spawns": [[48.6, 26.4], [54.2, 30.8]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 17056, "name": "Light Feather", "rate": 0.0, "vendor": 7 },
+        { "id": 5068, "name": "Dried Lion Meat", "rate": 0.42, "vendor": 15 },
+        { "id": 5051, "name": "Dig Rat", "rate": 0.0, "vendor": 1 },
+        { "id": 4865, "name": "Ruined Pelt", "rate": 0.48, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 3276,
+      "name": "Witchwing Harpy",
+      "minLevel": 13,
+      "maxLevel": 14,
+      "mapID": 1413,
+      "subzone": "Dry Hills",
+      "spawns": [[39.8, 16.4], [38.2, 13.8]],
+      "rawCopper": 22,
+      "drops": [
+        { "id": 17056, "name": "Light Feather", "rate": 0.55, "vendor": 7 },
+        { "id": 2589, "name": "Linen Cloth", "rate": 0.36, "vendor": 13 },
+        { "id": 6889, "name": "Small Egg", "rate": 0.18, "vendor": 4 }
+      ]
+    },
+    {
+      "id": 2070,
+      "name": "Moonstalker Runt",
+      "minLevel": 10,
+      "maxLevel": 11,
+      "mapID": 1439,
+      "subzone": "Auberdine",
+      "spawns": [[41.2, 46.8], [43.5, 52.1]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 5465, "name": "Small Spider Leg", "rate": 0.0, "vendor": 3 },
+        { "id": 12202, "name": "Tiger Meat", "rate": 0.25, "vendor": 12 },
+        { "id": 4865, "name": "Ruined Pelt", "rate": 0.50, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 1195,
+      "name": "Forest Lurker",
+      "minLevel": 10,
+      "maxLevel": 11,
+      "mapID": 1432,
+      "subzone": "Thelsamar",
+      "spawns": [[34.6, 56.2], [38.4, 62.5]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 5465, "name": "Small Spider Leg", "rate": 0.45, "vendor": 3 },
+        { "id": 3182, "name": "Spider's Silk", "rate": 0.05, "vendor": 150 },
+        { "id": 1475, "name": "Small Venom Sac", "rate": 0.30, "vendor": 18 }
+      ]
+    },
+    {
+      "id": 450,
+      "name": "Defias Renegade Mage",
+      "minLevel": 15,
+      "maxLevel": 17,
+      "mapID": 1436,
+      "subzone": "Moonbrook",
+      "spawns": [[44.2, 66.8], [42.6, 64.2]],
+      "rawCopper": 38,
+      "drops": [
+        { "id": 2589, "name": "Linen Cloth", "rate": 0.45, "vendor": 13 },
+        { "id": 2592, "name": "Wool Cloth", "rate": 0.18, "vendor": 33 },
+        { "id": 858, "name": "Lesser Healing Potion", "rate": 0.06, "vendor": 25 }
+      ]
+    },
+    {
+      "id": 3240,
+      "name": "Stormsnout",
+      "minLevel": 16,
+      "maxLevel": 17,
+      "mapID": 1413,
+      "subzone": "Raptor Grounds",
+      "spawns": [[53.4, 48.6], [49.8, 52.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 5469, "name": "Strider Meat", "rate": 0.30, "vendor": 9 },
+        { "id": 1015, "name": "Lean Wolf Flank", "rate": 0.25, "vendor": 12 },
+        { "id": 5117, "name": "Vibrant Plume", "rate": 0.22, "vendor": 64 }
+      ]
+    },
+    {
+      "id": 441,
+      "name": "Black Dragon Whelp",
+      "minLevel": 18,
+      "maxLevel": 20,
+      "mapID": 1433,
+      "subzone": "Redridge Canyons",
+      "spawns": [[34.2, 36.8], [39.5, 32.4]],
+      "rawCopper": 45,
+      "drops": [
+        { "id": 4402, "name": "Small Flame Sac", "rate": 0.32, "vendor": 100 },
+        { "id": 8150, "name": "Deeprock Salt", "rate": 0.0, "vendor": 10 },
+        { "id": 1081, "name": "Crisp Spider Meat", "rate": 0.0, "vendor": 12 },
+        { "id": 8499, "name": "Tiny Crimson Whelpling", "rate": 0.001, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 1042,
+      "name": "Red Whelp",
+      "minLevel": 21,
+      "maxLevel": 23,
+      "mapID": 1437,
+      "subzone": "Greenwarden's Grove",
+      "spawns": [[62.8, 44.2], [65.4, 38.6]],
+      "rawCopper": 55,
+      "drops": [
+        { "id": 4402, "name": "Small Flame Sac", "rate": 0.36, "vendor": 100 },
+        { "id": 15422, "name": "Frostsaber Leather", "rate": 0.0, "vendor": 10 },
+        { "id": 8499, "name": "Tiny Crimson Whelpling", "rate": 0.001, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 539,
+      "name": "Pygmy Venom Web Spider",
+      "minLevel": 18,
+      "maxLevel": 19,
+      "mapID": 1431,
+      "subzone": "Tranquil Gardens Cemetery",
+      "spawns": [[74.6, 62.4], [69.2, 58.8]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3182, "name": "Spider's Silk", "rate": 0.14, "vendor": 150 },
+        { "id": 1475, "name": "Small Venom Sac", "rate": 0.35, "vendor": 18 },
+        { "id": 1081, "name": "Crisp Spider Meat", "rate": 0.40, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 569,
+      "name": "Green Recluse",
+      "minLevel": 21,
+      "maxLevel": 22,
+      "mapID": 1431,
+      "subzone": "The Hushed Bank",
+      "spawns": [[16.4, 38.2], [22.8, 44.5]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3182, "name": "Spider's Silk", "rate": 0.18, "vendor": 150 },
+        { "id": 1288, "name": "Large Venom Sac", "rate": 0.28, "vendor": 40 },
+        { "id": 1081, "name": "Crisp Spider Meat", "rate": 0.42, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 3824,
+      "name": "Ghostpaw Runner",
+      "minLevel": 20,
+      "maxLevel": 21,
+      "mapID": 1440,
+      "subzone": "Astranaar",
+      "spawns": [[34.2, 54.6], [42.8, 56.2]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 1015, "name": "Lean Wolf Flank", "rate": 0.45, "vendor": 12 },
+        { "id": 3679, "name": "Wolf Meat", "rate": 0.25, "vendor": 15 },
+        { "id": 2318, "name": "Light Leather", "rate": 0.0, "vendor": 15 }
+      ]
+    },
+    {
+      "id": 3740,
+      "name": "Befouled Water Elemental",
+      "minLevel": 25,
+      "maxLevel": 26,
+      "mapID": 1440,
+      "subzone": "Mystral Lake",
+      "spawns": [[49.6, 69.2], [51.2, 72.4]],
+      "rawCopper": 68,
+      "drops": [
+        { "id": 7068, "name": "Elemental Fire", "rate": 0.0, "vendor": 400 },
+        { "id": 7070, "name": "Elemental Water", "rate": 0.09, "vendor": 400 },
+        { "id": 6370, "name": "Blackmouth Oil", "rate": 0.0, "vendor": 25 },
+        { "id": 1645, "name": "Moonberry Juice", "rate": 0.0, "vendor": 50 },
+        { "id": 3770, "name": "Mutton Chop", "rate": 0.0, "vendor": 12 },
+        { "id": 7069, "name": "Elemental Air", "rate": 0.0, "vendor": 400 },
+        { "id": 4496, "name": "Small Brown Pouch", "rate": 0.02, "vendor": 125 }
+      ]
+    },
+    {
+      "id": 2248,
+      "name": "Cave Yeti",
+      "minLevel": 24,
+      "maxLevel": 26,
+      "mapID": 1424,
+      "subzone": "Yeti Cave",
+      "spawns": [[46.4, 31.8], [45.2, 29.4]],
+      "rawCopper": 85,
+      "drops": [
+        { "id": 2592, "name": "Wool Cloth", "rate": 0.34, "vendor": 33 },
+        { "id": 4306, "name": "Silk Cloth", "rate": 0.14, "vendor": 150 },
+        { "id": 1710, "name": "Greater Healing Potion", "rate": 0.04, "vendor": 125 }
+      ]
+    },
+    {
+      "id": 4042,
+      "name": "Besseleth's Brood / Deepmoss Creeper",
+      "minLevel": 21,
+      "maxLevel": 23,
+      "mapID": 1442,
+      "subzone": "Webwinder Path",
+      "spawns": [[56.8, 68.4], [54.2, 74.6]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3182, "name": "Spider's Silk", "rate": 0.22, "vendor": 150 },
+        { "id": 1288, "name": "Large Venom Sac", "rate": 0.25, "vendor": 40 },
+        { "id": 1081, "name": "Crisp Spider Meat", "rate": 0.38, "vendor": 12 }
+      ]
+    },
+    {
+      "id": 4129,
+      "name": "Galak Windchaser",
+      "minLevel": 26,
+      "maxLevel": 28,
+      "mapID": 1441,
+      "subzone": "Splithoof Crag",
+      "spawns": [[41.2, 36.8], [45.6, 39.2]],
+      "rawCopper": 92,
+      "drops": [
+        { "id": 2592, "name": "Wool Cloth", "rate": 0.32, "vendor": 33 },
+        { "id": 4306, "name": "Silk Cloth", "rate": 0.28, "vendor": 150 },
+        { "id": 3385, "name": "Lesser Mana Potion", "rate": 0.05, "vendor": 30 }
+      ]
+    },
+    {
+      "id": 4150,
+      "name": "Salt Flats Vulture",
+      "minLevel": 32,
+      "maxLevel": 34,
+      "mapID": 1441,
+      "subzone": "The Shimmering Flats",
+      "spawns": [[74.6, 62.4], [81.2, 68.8]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3404, "name": "Buzzard Wing", "rate": 0.36, "vendor": 50 },
+        { "id": 17056, "name": "Light Feather", "rate": 0.40, "vendor": 7 },
+        { "id": 5117, "name": "Vibrant Plume", "rate": 0.28, "vendor": 64 }
+      ]
+    },
+    {
+      "id": 2408,
+      "name": "Snapjaw",
+      "minLevel": 30,
+      "maxLevel": 31,
+      "mapID": 1424,
+      "subzone": "Lordamere Internment Camp River",
+      "spawns": [[62.4, 22.8], [67.8, 36.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3712, "name": "Turtle Meat", "rate": 0.48, "vendor": 48 },
+        { "id": 8167, "name": "Turtle Scale", "rate": 0.10, "vendor": 25 },
+        { "id": 5504, "name": "Tangy Clam Meat", "rate": 0.15, "vendor": 25 }
+      ]
+    },
+    {
+      "id": 2735,
+      "name": "Lesser Rock Elemental",
+      "minLevel": 37,
+      "maxLevel": 38,
+      "mapID": 1418,
+      "subzone": "Dustbowl",
+      "spawns": [[16.8, 38.4], [19.4, 44.2]],
+      "rawCopper": 115,
+      "drops": [
+        { "id": 7067, "name": "Elemental Earth", "rate": 0.11, "vendor": 400 },
+        { "id": 7912, "name": "Solid Stone", "rate": 0.22, "vendor": 10 },
+        { "id": 2838, "name": "Heavy Stone", "rate": 0.18, "vendor": 6 },
+        { "id": 4755, "name": "Crumbling Stone", "rate": 0.35, "vendor": 185 }
+      ]
+    },
+    {
+      "id": 2745,
+      "name": "Rock Elemental",
+      "minLevel": 41,
+      "maxLevel": 42,
+      "mapID": 1418,
+      "subzone": "Mirage Flats",
+      "spawns": [[42.6, 76.4], [38.2, 81.5]],
+      "rawCopper": 140,
+      "drops": [
+        { "id": 7067, "name": "Elemental Earth", "rate": 0.14, "vendor": 400 },
+        { "id": 7912, "name": "Solid Stone", "rate": 0.28, "vendor": 10 },
+        { "id": 7077, "name": "Heart of the Wild", "rate": 0.0, "vendor": 400 },
+        { "id": 4755, "name": "Crumbling Stone", "rate": 0.40, "vendor": 185 }
+      ]
+    },
+    {
+      "id": 2751,
+      "name": "Burning Exile",
+      "minLevel": 38,
+      "maxLevel": 39,
+      "mapID": 1417,
+      "subzone": "Circle of East Binding",
+      "spawns": [[66.8, 29.6], [68.2, 31.4]],
+      "rawCopper": 120,
+      "drops": [
+        { "id": 7068, "name": "Elemental Fire", "rate": 0.12, "vendor": 400 },
+        { "id": 7077, "name": "Heart of Fire", "rate": 0.06, "vendor": 400 },
+        { "id": 4402, "name": "Small Flame Sac", "rate": 0.14, "vendor": 100 }
+      ]
+    },
+    {
+      "id": 2762,
+      "name": "Thundering Exile",
+      "minLevel": 38,
+      "maxLevel": 39,
+      "mapID": 1417,
+      "subzone": "Circle of Outer Binding",
+      "spawns": [[52.4, 50.8], [51.2, 52.6]],
+      "rawCopper": 120,
+      "drops": [
+        { "id": 7069, "name": "Elemental Air", "rate": 0.12, "vendor": 400 },
+        { "id": 7081, "name": "Breath of Wind", "rate": 0.06, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 2760,
+      "name": "Cresting Exile",
+      "minLevel": 38,
+      "maxLevel": 39,
+      "mapID": 1417,
+      "subzone": "Circle of West Binding",
+      "spawns": [[25.4, 30.2], [24.2, 28.8]],
+      "rawCopper": 120,
+      "drops": [
+        { "id": 7070, "name": "Elemental Water", "rate": 0.12, "vendor": 400 },
+        { "id": 7079, "name": "Globe of Water", "rate": 0.06, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 2761,
+      "name": "Rumbling Exile",
+      "minLevel": 38,
+      "maxLevel": 39,
+      "mapID": 1417,
+      "subzone": "Circle of Inner Binding",
+      "spawns": [[36.4, 57.6], [34.8, 59.2]],
+      "rawCopper": 120,
+      "drops": [
+        { "id": 7067, "name": "Elemental Earth", "rate": 0.12, "vendor": 400 },
+        { "id": 7075, "name": "Core of Earth", "rate": 0.06, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 681,
+      "name": "Young Stranglethorn Tiger",
+      "minLevel": 30,
+      "maxLevel": 31,
+      "mapID": 1434,
+      "subzone": "Nesingwary's Expedition",
+      "spawns": [[34.8, 12.6], [38.2, 16.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 12202, "name": "Tiger Meat", "rate": 0.42, "vendor": 12 },
+        { "id": 4096, "name": "Tuft of Fur", "rate": 0.45, "vendor": 165 }
+      ]
+    },
+    {
+      "id": 1551,
+      "name": "Ironjaw Basilisk",
+      "minLevel": 36,
+      "maxLevel": 37,
+      "mapID": 1434,
+      "subzone": "Kal'ai Ruins",
+      "spawns": [[33.4, 24.8], [31.2, 29.6]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3667, "name": "Tender Crocolisk Meat", "rate": 0.0, "vendor": 25 },
+        { "id": 4096, "name": "Shattered Basilisk Eye", "rate": 0.40, "vendor": 240 },
+        { "id": 7912, "name": "Solid Stone", "rate": 0.12, "vendor": 10 }
+      ]
+    },
+    {
+      "id": 4368,
+      "name": "Searing Whelp",
+      "minLevel": 42,
+      "maxLevel": 43,
+      "mapID": 1445,
+      "subzone": "Wyrmbog",
+      "spawns": [[53.8, 72.4], [58.4, 68.6]],
+      "rawCopper": 145,
+      "drops": [
+        { "id": 4402, "name": "Small Flame Sac", "rate": 0.35, "vendor": 100 },
+        { "id": 7068, "name": "Elemental Fire", "rate": 0.04, "vendor": 400 },
+        { "id": 10822, "name": "Dark Whelpling", "rate": 0.001, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 4397,
+      "name": "Mudrock Tortoise",
+      "minLevel": 37,
+      "maxLevel": 39,
+      "mapID": 1445,
+      "subzone": "Dreadmurk Shore",
+      "spawns": [[58.6, 22.4], [56.2, 16.8]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 3712, "name": "Turtle Meat", "rate": 0.46, "vendor": 48 },
+        { "id": 8167, "name": "Turtle Scale", "rate": 0.14, "vendor": 25 },
+        { "id": 7973, "name": "Big-mouth Clam", "rate": 0.22, "vendor": 55 }
+      ]
+    },
+    {
+      "id": 4674,
+      "name": "Hatefury Shadowstalker",
+      "minLevel": 34,
+      "maxLevel": 35,
+      "mapID": 1443,
+      "subzone": "Sargeron",
+      "spawns": [[75.4, 22.6], [78.2, 26.4]],
+      "rawCopper": 115,
+      "drops": [
+        { "id": 4306, "name": "Silk Cloth", "rate": 0.42, "vendor": 150 },
+        { "id": 4338, "name": "Mageweave Cloth", "rate": 0.12, "vendor": 250 },
+        { "id": 1710, "name": "Greater Healing Potion", "rate": 0.05, "vendor": 125 }
+      ]
+    },
+    {
+      "id": 741,
+      "name": "Dreaming Whelp",
+      "minLevel": 35,
+      "maxLevel": 37,
+      "mapID": 1435,
+      "subzone": "Misty Reed Strand",
+      "spawns": [[16.8, 56.4], [22.4, 62.2]],
+      "rawCopper": 105,
+      "drops": [
+        { "id": 4402, "name": "Small Flame Sac", "rate": 0.34, "vendor": 100 },
+        { "id": 8498, "name": "Tiny Emerald Whelpling", "rate": 0.001, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 766,
+      "name": "Swamp Jaguar",
+      "minLevel": 36,
+      "maxLevel": 37,
+      "mapID": 1435,
+      "subzone": "Sorrowmurk",
+      "spawns": [[62.4, 48.2], [58.6, 36.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 12202, "name": "Tiger Meat", "rate": 0.38, "vendor": 12 },
+        { "id": 5133, "name": "Seeping Gizzard", "rate": 0.35, "vendor": 210 }
+      ]
+    },
+    {
+      "id": 5423,
+      "name": "Scorpid Dunestalker",
+      "minLevel": 46,
+      "maxLevel": 47,
+      "mapID": 1446,
+      "subzone": "Sandsorrow Watch",
+      "spawns": [[42.6, 34.8], [48.2, 42.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 1288, "name": "Large Venom Sac", "rate": 0.16, "vendor": 40 },
+        { "id": 4304, "name": "Thick Leather", "rate": 0.0, "vendor": 150 },
+        { "id": 12208, "name": "Tender Wolf Meat", "rate": 0.0, "vendor": 50 },
+        { "id": 5117, "name": "Chitinous Plate", "rate": 0.42, "vendor": 310 }
+      ]
+    },
+    {
+      "id": 5617,
+      "name": "Wastewander Shadow Mage",
+      "minLevel": 43,
+      "maxLevel": 45,
+      "mapID": 1446,
+      "subzone": "Noonshade Ruins",
+      "spawns": [[61.4, 24.8], [63.8, 30.2]],
+      "rawCopper": 185,
+      "drops": [
+        { "id": 4338, "name": "Mageweave Cloth", "rate": 0.44, "vendor": 250 },
+        { "id": 4306, "name": "Silk Cloth", "rate": 0.18, "vendor": 150 },
+        { "id": 3928, "name": "Superior Healing Potion", "rate": 0.05, "vendor": 250 }
+      ]
+    },
+    {
+      "id": 5304,
+      "name": "Hateful Naga / Hatecrest Siren",
+      "minLevel": 42,
+      "maxLevel": 44,
+      "mapID": 1444,
+      "subzone": "Ruins of Feathermoon",
+      "spawns": [[28.4, 46.2], [26.8, 52.4]],
+      "rawCopper": 165,
+      "drops": [
+        { "id": 7973, "name": "Big-mouth Clam", "rate": 0.32, "vendor": 55 },
+        { "id": 13926, "name": "Golden Pearl", "rate": 0.015, "vendor": 2000 },
+        { "id": 4338, "name": "Mageweave Cloth", "rate": 0.25, "vendor": 250 }
+      ]
+    },
+    {
+      "id": 2925,
+      "name": "Vilebranch Shadowcaster",
+      "minLevel": 47,
+      "maxLevel": 49,
+      "mapID": 1425,
+      "subzone": "Jintha'Alor",
+      "spawns": [[62.4, 68.2], [58.8, 72.6]],
+      "rawCopper": 215,
+      "drops": [
+        { "id": 4338, "name": "Mageweave Cloth", "rate": 0.36, "vendor": 250 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.24, "vendor": 400 },
+        { "id": 3928, "name": "Superior Healing Potion", "rate": 0.06, "vendor": 250 }
+      ]
+    },
+    {
+      "id": 5850,
+      "name": "Blazing Elemental",
+      "minLevel": 47,
+      "maxLevel": 49,
+      "mapID": 1427,
+      "subzone": "The Cauldron",
+      "spawns": [[42.8, 48.6], [46.4, 52.2]],
+      "rawCopper": 210,
+      "drops": [
+        { "id": 7068, "name": "Elemental Fire", "rate": 0.14, "vendor": 400 },
+        { "id": 7077, "name": "Heart of Fire", "rate": 0.10, "vendor": 400 },
+        { "id": 7078, "name": "Essence of Fire", "rate": 0.02, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 6520,
+      "name": "Scorching Elemental",
+      "minLevel": 53,
+      "maxLevel": 55,
+      "mapID": 1449,
+      "subzone": "Fire Plume Ridge",
+      "spawns": [[51.6, 48.2], [48.4, 44.6]],
+      "rawCopper": 265,
+      "drops": [
+        { "id": 7068, "name": "Elemental Fire", "rate": 0.16, "vendor": 400 },
+        { "id": 7078, "name": "Essence of Fire", "rate": 0.06, "vendor": 400 },
+        { "id": 7077, "name": "Heart of Fire", "rate": 0.12, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 6556,
+      "name": "Muculent Ooze",
+      "minLevel": 51,
+      "maxLevel": 52,
+      "mapID": 1449,
+      "subzone": "The Slithering Scar",
+      "spawns": [[62.4, 66.8], [68.2, 58.4]],
+      "rawCopper": 180,
+      "drops": [
+        { "id": 11951, "name": "Whipper Root Tuber", "rate": 0.0, "vendor": 1 },
+        { "id": 7972, "name": "Ichor of Undeath", "rate": 0.0, "vendor": 250 },
+        { "id": 11185, "name": "Green Power Crystal", "rate": 0.0, "vendor": 1 },
+        { "id": 20769, "name": "Disgusting Oozeling", "rate": 0.002, "vendor": 500 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.18, "vendor": 400 },
+        { "id": 13446, "name": "Major Healing Potion", "rate": 0.04, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 7125,
+      "name": "Jadefire Trickster",
+      "minLevel": 51,
+      "maxLevel": 53,
+      "mapID": 1448,
+      "subzone": "Jadefire Run",
+      "spawns": [[42.4, 18.6], [44.8, 22.4]],
+      "rawCopper": 275,
+      "drops": [
+        { "id": 14256, "name": "Felcloth", "rate": 0.14, "vendor": 1000 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.42, "vendor": 400 },
+        { "id": 20520, "name": "Dark Rune", "rate": 0.0, "vendor": 1 },
+        { "id": 12662, "name": "Demonic Rune", "rate": 0.08, "vendor": 0, "bop": true }
+      ]
+    },
+    {
+      "id": 7126,
+      "name": "Jadefire Hellcaller",
+      "minLevel": 53,
+      "maxLevel": 55,
+      "mapID": 1448,
+      "subzone": "Jadefire Run",
+      "spawns": [[40.2, 16.4], [43.6, 20.8]],
+      "rawCopper": 295,
+      "drops": [
+        { "id": 14256, "name": "Felcloth", "rate": 0.16, "vendor": 1000 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.44, "vendor": 400 },
+        { "id": 13444, "name": "Major Mana Potion", "rate": 0.05, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 8521,
+      "name": "Blighted Horror / Toxic Horror",
+      "minLevel": 53,
+      "maxLevel": 55,
+      "mapID": 1448,
+      "subzone": "Irontree Woods",
+      "spawns": [[48.6, 24.4], [50.4, 28.2]],
+      "rawCopper": 250,
+      "drops": [
+        { "id": 7080, "name": "Essence of Water", "rate": 0.08, "vendor": 400 },
+        { "id": 7070, "name": "Elemental Water", "rate": 0.10, "vendor": 400 },
+        { "id": 12803, "name": "Living Essence", "rate": 0.03, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 6195,
+      "name": "Spitelash Siren",
+      "minLevel": 52,
+      "maxLevel": 54,
+      "mapID": 1447,
+      "subzone": "Ruins of Eldarath",
+      "spawns": [[40.6, 52.4], [44.2, 56.8]],
+      "rawCopper": 260,
+      "drops": [
+        { "id": 7973, "name": "Big-mouth Clam", "rate": 0.34, "vendor": 55 },
+        { "id": 13926, "name": "Golden Pearl", "rate": 0.018, "vendor": 2000 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.32, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 7047,
+      "name": "Blackrock Worg",
+      "minLevel": 54,
+      "maxLevel": 55,
+      "mapID": 1428,
+      "subzone": "Ruins of Thaurissan",
+      "spawns": [[62.4, 42.8], [68.2, 36.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 12208, "name": "Tender Wolf Meat", "rate": 0.45, "vendor": 50 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.0, "vendor": 400 },
+        { "id": 5117, "name": "Thick Wolfhide", "rate": 0.40, "vendor": 380 }
+      ]
+    },
+    {
+      "id": 1824,
+      "name": "Scarlet Worker",
+      "minLevel": 55,
+      "maxLevel": 56,
+      "mapID": 1422,
+      "subzone": "Hearthglen",
+      "spawns": [[45.4, 16.8], [47.8, 20.2]],
+      "rawCopper": 320,
+      "drops": [
+        { "id": 14047, "name": "Runecloth", "rate": 0.48, "vendor": 400 },
+        { "id": 13446, "name": "Major Healing Potion", "rate": 0.06, "vendor": 500 },
+        { "id": 12840, "name": "Minion's Scourgestone", "rate": 0.0, "vendor": 0, "bop": true }
+      ]
+    },
+    {
+      "id": 8540,
+      "name": "Carrion Grub",
+      "minLevel": 56,
+      "maxLevel": 57,
+      "mapID": 1423,
+      "subzone": "The Infectis Scar",
+      "spawns": [[54.2, 62.8], [58.6, 56.4]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 18512, "name": "Larval Acid", "rate": 0.14, "vendor": 250 },
+        { "id": 12203, "name": "Red Wolf Meat", "rate": 0.0, "vendor": 25 },
+        { "id": 19933, "name": "Grub Meat", "rate": 0.35, "vendor": 260 }
+      ]
+    },
+    {
+      "id": 8526,
+      "name": "Dark Caster",
+      "minLevel": 57,
+      "maxLevel": 58,
+      "mapID": 1423,
+      "subzone": "Corin's Crossing",
+      "spawns": [[56.8, 64.2], [60.4, 68.6]],
+      "rawCopper": 345,
+      "drops": [
+        { "id": 14047, "name": "Runecloth", "rate": 0.46, "vendor": 400 },
+        { "id": 12808, "name": "Essence of Undeath", "rate": 0.05, "vendor": 400 },
+        { "id": 7972, "name": "Ichor of Undeath", "rate": 0.18, "vendor": 250 }
+      ]
+    },
+    {
+      "id": 7440,
+      "name": "Winterfall Pathfinder",
+      "minLevel": 57,
+      "maxLevel": 58,
+      "mapID": 1452,
+      "subzone": "Winterfall Village",
+      "spawns": [[67.8, 36.4], [69.4, 38.2]],
+      "rawCopper": 355,
+      "drops": [
+        { "id": 12820, "name": "Winterfall Firewater", "rate": 0.18, "vendor": 250 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.44, "vendor": 400 },
+        { "id": 21383, "name": "Winterfall Spirit Beads", "rate": 0.30, "vendor": 0, "bop": true }
+      ]
+    },
+    {
+      "id": 7458,
+      "name": "Ice Thistle Matriarch",
+      "minLevel": 58,
+      "maxLevel": 59,
+      "mapID": 1452,
+      "subzone": "Ice Thistle Hills",
+      "spawns": [[68.4, 42.6], [71.2, 46.8]],
+      "rawCopper": 0,
+      "drops": [
+        { "id": 12365, "name": "Dense Stone", "rate": 0.0, "vendor": 25 },
+        { "id": 12430, "name": "Frostsaber E'ko", "rate": 0.0, "vendor": 0, "bop": true },
+        { "id": 8170, "name": "Rugged Leather", "rate": 0.0, "vendor": 500 },
+        { "id": 15423, "name": "Chimera Leather", "rate": 0.0, "vendor": 500 },
+        { "id": 12208, "name": "Tender Wolf Meat", "rate": 0.35, "vendor": 50 },
+        { "id": 5117, "name": "Thick Yeti Fur", "rate": 0.45, "vendor": 440 }
+      ]
+    },
+    {
+      "id": 11881,
+      "name": "Twilight Avenger",
+      "minLevel": 58,
+      "maxLevel": 60,
+      "mapID": 1451,
+      "subzone": "Twilight Post",
+      "spawns": [[28.6, 44.2], [24.8, 38.6]],
+      "rawCopper": 380,
+      "drops": [
+        { "id": 20404, "name": "Encrypted Twilight Text", "rate": 0.34, "vendor": 0 },
+        { "id": 14047, "name": "Runecloth", "rate": 0.46, "vendor": 400 },
+        { "id": 20406, "name": "Twilight Cultist Mantle", "rate": 0.06, "vendor": 450 },
+        { "id": 20407, "name": "Twilight Cultist Robe", "rate": 0.06, "vendor": 600 },
+        { "id": 20408, "name": "Twilight Cultist Cowl", "rate": 0.06, "vendor": 500 }
+      ]
+    },
+    {
+      "id": 14454,
+      "name": "Dust Stormer",
+      "minLevel": 58,
+      "maxLevel": 60,
+      "mapID": 1451,
+      "subzone": "Crystal Vale",
+      "spawns": [[24.2, 20.6], [28.4, 24.8]],
+      "rawCopper": 360,
+      "drops": [
+        { "id": 7082, "name": "Essence of Air", "rate": 0.09, "vendor": 400 },
+        { "id": 7069, "name": "Elemental Air", "rate": 0.14, "vendor": 400 },
+        { "id": 7081, "name": "Breath of Wind", "rate": 0.12, "vendor": 400 }
+      ]
+    },
+    {
+      "id": 14457,
+      "name": "Desert Rumbler",
+      "minLevel": 58,
+      "maxLevel": 60,
+      "mapID": 1451,
+      "subzone": "Crystal Vale",
+      "spawns": [[26.8, 18.4], [22.6, 22.8]],
+      "rawCopper": 360,
+      "drops": [
+        { "id": 7076, "name": "Essence of Earth", "rate": 0.09, "vendor": 400 },
+        { "id": 7067, "name": "Elemental Earth", "rate": 0.16, "vendor": 400 },
+        { "id": 7075, "name": "Core of Earth", "rate": 0.12, "vendor": 400 }
+      ]
+    }
+  ]
+}

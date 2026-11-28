@@ -1,0 +1,18 @@
+## Interface: 16001, 11508
+## Title: |cFFE8B949Gold|rGrind
+## Notes: Real-time gold-per-hour mob grinding advisor powered by TradeSkillMaster.
+## Author: GoldGrind
+## Version: 1.0.0
+## SavedVariables: GoldGrindDB
+## OptionalDeps: TradeSkillMaster, TomTom
+
+Core.lua
+Data\Zones.lua
+Data\Mobs.lua
+Pricing.lua
+Location.lua
+Waypoints.lua
+UI\Theme.lua
+UI\SettingsPanel.lua
+UI\MainFrame.lua
+UI\MinimapButton.lua

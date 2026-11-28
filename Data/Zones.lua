@@ -1,0 +1,46 @@
+-- GoldGrind: Classic / WoW Forever Zone Metadata (uiMapID -> Name & Continent)
+local _, GG = ...
+
+GG.Zones = {
+    -- Eastern Kingdoms
+    [1417] = { name = "Arathi Highlands", continent = "Eastern Kingdoms" },
+    [1418] = { name = "Badlands", continent = "Eastern Kingdoms" },
+    [1419] = { name = "Blasted Lands", continent = "Eastern Kingdoms" },
+    [1420] = { name = "Tirisfal Glades", continent = "Eastern Kingdoms" },
+    [1421] = { name = "Silverpine Forest", continent = "Eastern Kingdoms" },
+    [1422] = { name = "Western Plaguelands", continent = "Eastern Kingdoms" },
+    [1423] = { name = "Eastern Plaguelands", continent = "Eastern Kingdoms" },
+    [1424] = { name = "Hillsbrad Foothills", continent = "Eastern Kingdoms" },
+    [1425] = { name = "The Hinterlands", continent = "Eastern Kingdoms" },
+    [1426] = { name = "Dun Morogh", continent = "Eastern Kingdoms" },
+    [1427] = { name = "Searing Gorge", continent = "Eastern Kingdoms" },
+    [1428] = { name = "Burning Steppes", continent = "Eastern Kingdoms" },
+    [1429] = { name = "Elwynn Forest", continent = "Eastern Kingdoms" },
+    [1430] = { name = "Deadwind Pass", continent = "Eastern Kingdoms" },
+    [1431] = { name = "Duskwood", continent = "Eastern Kingdoms" },
+    [1432] = { name = "Loch Modan", continent = "Eastern Kingdoms" },
+    [1433] = { name = "Redridge Mountains", continent = "Eastern Kingdoms" },
+    [1434] = { name = "Stranglethorn Vale", continent = "Eastern Kingdoms" },
+    [1435] = { name = "Swamp of Sorrows", continent = "Eastern Kingdoms" },
+    [1436] = { name = "Westfall", continent = "Eastern Kingdoms" },
+    [1437] = { name = "Wetlands", continent = "Eastern Kingdoms" },
+
+    -- Kalimdor
+    [1411] = { name = "Durotar", continent = "Kalimdor" },
+    [1412] = { name = "Mulgore", continent = "Kalimdor" },
+    [1413] = { name = "The Barrens", continent = "Kalimdor" },
+    [1438] = { name = "Teldrassil", continent = "Kalimdor" },
+    [1439] = { name = "Darkshore", continent = "Kalimdor" },
+    [1440] = { name = "Ashenvale", continent = "Kalimdor" },
+    [1441] = { name = "Thousand Needles", continent = "Kalimdor" },
+    [1442] = { name = "Stonetalon Mountains", continent = "Kalimdor" },
+    [1443] = { name = "Desolace", continent = "Kalimdor" },
+    [1444] = { name = "Feralas", continent = "Kalimdor" },
+    [1445] = { name = "Dustwallow Marsh", continent = "Kalimdor" },
+    [1446] = { name = "Tanaris", continent = "Kalimdor" },
+    [1447] = { name = "Azshara", continent = "Kalimdor" },
+    [1448] = { name = "Felwood", continent = "Kalimdor" },
+    [1449] = { name = "Un'Goro Crater", continent = "Kalimdor" },
+    [1451] = { name = "Silithus", continent = "Kalimdor" },
+    [1452] = { name = "Winterspring", continent = "Kalimdor" },
+}
