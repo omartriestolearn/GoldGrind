@@ -1,50 +1,47 @@
--- GoldGrind: Player position tracking, yard-distance math, level filtering, and mob ranking
+-- GoldGrind: Map position, straight-line distance, and mob ranking.
 local _, GG = ...
 
 local Location = {}
 GG.Location = Location
 
-Location.playerMapID = nil
-Location.playerX = nil      -- 0..100
-Location.playerY = nil      -- 0..100
-Location.playerContinent = nil
-Location.playerWorldX = nil
-Location.playerWorldY = nil
+local spawnWorldPositions = {}
 
-function Location:Init()
-    self:UpdatePlayerPosition()
+local function WorldPosition(mapID, position)
+    if not C_Map.GetWorldPosFromMapPos then return end
+    local continent, worldPos = C_Map.GetWorldPosFromMapPos(mapID, position)
+    if GG.IsSecret(continent) or GG.IsSecret(worldPos) or not continent or not worldPos then return end
+    local x, y = worldPos:GetXY()
+    if GG.IsSecret(x) or GG.IsSecret(y) then return end
+    return continent, x, y
 end
 
 function Location:UpdatePlayerPosition()
-    if not C_Map or not C_Map.GetBestMapForUnit then return end
-
-    local mapID = C_Map.GetBestMapForUnit("player")
-    self.playerMapID = mapID
-
-    if not mapID then
-        self.playerX, self.playerY = nil, nil
-        self.playerContinent, self.playerWorldX, self.playerWorldY = nil, nil, nil
-        return
-    end
-
-    local pos = C_Map.GetPlayerMapPosition(mapID, "player")
-    if pos then
-        local nx, ny = pos:GetXY()
-        self.playerX = nx * 100
-        self.playerY = ny * 100
-
-        if C_Map.GetWorldPosFromMapPos then
-            local continentID, worldPos = C_Map.GetWorldPosFromMapPos(mapID, pos)
-            if continentID and worldPos then
-                self.playerContinent = continentID
-                self.playerWorldX, self.playerWorldY = worldPos:GetXY()
-                return
-            end
-        end
-    end
-
+    self.playerMapID, self.playerZoneID = nil, nil
     self.playerX, self.playerY = nil, nil
     self.playerContinent, self.playerWorldX, self.playerWorldY = nil, nil, nil
+    if not (C_Map and C_Map.GetBestMapForUnit) then return end
+
+    local mapID = C_Map.GetBestMapForUnit("player")
+    if GG.IsSecret(mapID) or not mapID then return end
+    self.playerMapID = mapID
+
+    local id = mapID
+    for _ = 1, 8 do
+        if GG.Zones[id] then
+            self.playerZoneID = id
+            break
+        end
+        local info = C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+        id = info and info.parentMapID
+        if not id or id == 0 then break end
+    end
+
+    local pos = C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapID, "player")
+    if GG.IsSecret(pos) or not pos then return end
+    local x, y = pos:GetXY()
+    if GG.IsSecret(x) or GG.IsSecret(y) or not x or not y then return end
+    self.playerX, self.playerY = x * 100, y * 100
+    self.playerContinent, self.playerWorldX, self.playerWorldY = WorldPosition(mapID, pos)
 end
 
 function Location:GetPlayerCoords()
@@ -52,169 +49,103 @@ function Location:GetPlayerCoords()
 end
 
 function Location:GetZoneName(mapID)
-    if GG.Zones and GG.Zones[mapID] then
-        return GG.Zones[mapID].name
-    end
-    if C_Map and C_Map.GetMapInfo then
-        local info = C_Map.GetMapInfo(mapID)
-        if info and info.name then
-            return info.name
-        end
-    end
-    return "Unknown Zone"
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    local zone = GG.Zones[mapID]
+    return (info and info.name) or (zone and zone.name) or "Unknown zone"
 end
 
--- Compute distance in yards from player to a specific map coordinate (returns nil if other continent or unavailable)
-function Location:GetDistanceYards(targetMapID, targetX, targetY)
-    if not self.playerMapID or not self.playerWorldX or not self.playerWorldY then
-        return nil, false
-    end
+function Location:GetDistanceYards(mapID, spawn)
+    if not self.playerX then return end
 
-    if not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then
-        -- Fallback: approximate normalized distance within same zone
-        if targetMapID == self.playerMapID and self.playerX and self.playerY then
-            local dx = (targetX - self.playerX) * 30
-            local dy = (targetY - self.playerY) * 20
-            return math.sqrt(dx * dx + dy * dy), true
-        end
-        return nil, false
-    end
-
-    local vec = CreateVector2D(targetX / 100, targetY / 100)
-    local continentID, worldPos = C_Map.GetWorldPosFromMapPos(targetMapID, vec)
-    if not continentID or not worldPos then
-        return nil, false
-    end
-
-    local sameContinent = (continentID == self.playerContinent)
-    if not sameContinent then
-        return nil, false
-    end
-
-    local wx, wy = worldPos:GetXY()
-    local dx = wx - self.playerWorldX
-    local dy = wy - self.playerWorldY
-    return math.sqrt(dx * dx + dy * dy), true
-end
-
--- Find the nearest spawn coordinate for a mob
-function Location:GetNearestSpawn(mob)
-    if not mob.spawns or #mob.spawns == 0 then
-        return nil, nil, false
-    end
-
-    local bestSpawn = mob.spawns[1]
-    local bestDist, bestSameCont = self:GetDistanceYards(mob.mapID, bestSpawn[1], bestSpawn[2])
-
-    for i = 2, #mob.spawns do
-        local sp = mob.spawns[i]
-        local dist, sameCont = self:GetDistanceYards(mob.mapID, sp[1], sp[2])
-        if dist and (not bestDist or dist < bestDist) then
-            bestSpawn = sp
-            bestDist = dist
-            bestSameCont = sameCont
-        end
-    end
-
-    return bestSpawn, bestDist, bestSameCont
-end
-
--- Format distance nicely for the UI
-function Location:FormatDistance(distYards, sameZone, sameContinent, targetMapID)
-    if distYards then
-        if distYards < 1000 then
-            return string.format("%d yd", math.floor(distYards + 0.5))
-        else
-            return string.format("%.1f km", distYards / 1000)
-        end
-    end
-
-    if not self.playerMapID then
-        return "—"
-    end
-
-    if not sameContinent then
-        local zoneInfo = GG.Zones and GG.Zones[targetMapID]
-        if zoneInfo and zoneInfo.continent then
-            return zoneInfo.continent
-        end
-        return "Other Cont."
-    end
-
-    return sameZone and "Here" or "—"
-end
-
--- Check if a mob matches the player's target level band (playerLevel - 4 to playerLevel)
-function Location:IsMobInLevelRange(mob, playerLevel)
-    local below = (GG.db and GG.db.levelDeltaBelow) or 4
-    local above = (GG.db and GG.db.levelDeltaAbove) or 0
-    local targetMin = math.max(1, playerLevel - below)
-    local targetMax = playerLevel + above
-
-    -- Mob overlaps [targetMin, targetMax]
-    return mob.maxLevel >= targetMin and mob.minLevel <= targetMax
-end
-
--- Build the ranked list of mobs for the current player level, position, and sort mode
-function Location:GetRankedMobs()
-    local results = {}
-    if not GG.Mobs or not GG.Pricing then return results end
-
-    local playerLevel = GG._overrideLevel or GG:GetPlayerLevel()
-    local sortMode = (GG.db and GG.db.sortMode) or "nearby"
-
-    for i = 1, #GG.Mobs do
-        local mob = GG.Mobs[i]
-        if self:IsMobInLevelRange(mob, playerLevel) then
-            local eval = GG.Pricing:EvaluateMob(mob)
-            local spawn, distYards, sameContinent = self:GetNearestSpawn(mob)
-            local sameZone = (self.playerMapID ~= nil and mob.mapID == self.playerMapID)
-            local zoneName = self:GetZoneName(mob.mapID)
-
-            -- Compute composite score for "nearby" mode:
-            -- Strongly favor same zone, then decay GPH gently with travel distance on same continent
-            local nearbyScore = eval.gphCopper
-            if sameZone then
-                nearbyScore = nearbyScore * 2.5
-            elseif sameContinent and distYards then
-                -- Distance penalty: ~50% weight at 3000 yards
-                local factor = 1 / (1 + (distYards / 3000))
-                nearbyScore = nearbyScore * factor
-            else
-                -- Different continent: keep visible at bottom of Nearby list
-                nearbyScore = nearbyScore * 0.15
+    if self.playerWorldX and CreateVector2D then
+        local target = spawnWorldPositions[spawn]
+        if not target then
+            local continent, x, y = WorldPosition(mapID, CreateVector2D(spawn[1] / 100, spawn[2] / 100))
+            if continent and x and y then
+                target = { continent = continent, x = x, y = y }
+                spawnWorldPositions[spawn] = target
             end
+        end
+        if target then
+            if target.continent ~= self.playerContinent then return nil, true end
+            local dx, dy = target.x - self.playerWorldX, target.y - self.playerWorldY
+            return math.sqrt(dx * dx + dy * dy)
+        end
+    end
 
-            table.insert(results, {
+    if mapID == self.playerMapID and C_Map.GetMapWorldSize then
+        local width, height = C_Map.GetMapWorldSize(mapID)
+        if width and height and width > 0 and height > 0 then
+            local dx = (spawn[1] - self.playerX) * width / 100
+            local dy = (spawn[2] - self.playerY) * height / 100
+            return math.sqrt(dx * dx + dy * dy)
+        end
+    end
+end
+
+function Location:GetNearestSpawn(mob)
+    local bestSpawn, bestDistance, crossContinent
+    for _, spawn in ipairs(mob.spawns or {}) do
+        local distance, differentContinent = self:GetDistanceYards(mob.mapID, spawn)
+        if not bestSpawn or (distance and (not bestDistance or distance < bestDistance)) then
+            bestSpawn, bestDistance, crossContinent = spawn, distance, differentContinent
+        end
+    end
+    return bestSpawn, bestDistance, crossContinent
+end
+
+local function FormatDistance(distance, crossContinent)
+    if distance then
+        if distance < 1760 then return string.format("%d yd", math.floor(distance + 0.5)) end
+        return string.format("%.1f mi", distance / 1760)
+    end
+    return crossContinent and "Overseas" or "—"
+end
+
+function Location:GetRankedMobs(minLevel, maxLevel, kph, isLive)
+    local results = {}
+    local playerZone = GG.Zones[self.playerZoneID]
+    local nearby = GG.db.sortMode == "nearby"
+
+    for _, mob in ipairs(GG.Mobs) do
+        local low = math.max(mob.minLevel, minLevel)
+        local high = math.min(mob.maxLevel, maxLevel)
+        if low <= high then
+            local eval = GG.Pricing:EvaluateMob(mob, kph, isLive)
+            local spawn, distance, crossContinent = self:GetNearestSpawn(mob)
+            local sameZone = mob.mapID == self.playerZoneID or mob.mapID == self.playerMapID
+            local targetZone = GG.Zones[mob.mapID]
+            crossContinent = crossContinent or (playerZone and targetZone and playerZone.continent ~= targetZone.continent)
+
+            -- Local farms first, then reachable farms, then known overseas farms.
+            -- Within a group, discount the hourly estimate by straight-line distance.
+            local group = sameZone and 1 or (crossContinent and 3 or 2)
+            results[#results + 1] = {
                 mob = mob,
                 eval = eval,
-                zoneName = zoneName,
+                zoneName = self:GetZoneName(mob.mapID),
                 spawn = spawn,
-                distYards = distYards,
+                distYards = distance,
                 sameZone = sameZone,
-                sameContinent = sameContinent,
-                distText = self:FormatDistance(distYards, sameZone, sameContinent, mob.mapID),
-                nearbyScore = nearbyScore,
-            })
+                distText = FormatDistance(distance, crossContinent),
+                nearbyGroup = group,
+                nearbyScore = eval.gphCopper / (1 + (distance or 0) / 3000),
+                levelText = low == high and ("Lv " .. low) or string.format("Lv %d-%d", low, high),
+            }
         end
     end
 
-    if sortMode == "nearby" then
-        table.sort(results, function(a, b)
-            if a.nearbyScore ~= b.nearbyScore then
-                return a.nearbyScore > b.nearbyScore
-            end
-            return a.eval.gphCopper > b.eval.gphCopper
-        end)
-    else
-        -- "global": pure highest GPH
-        table.sort(results, function(a, b)
-            if a.eval.gphCopper ~= b.eval.gphCopper then
-                return a.eval.gphCopper > b.eval.gphCopper
-            end
-            return (a.distYards or 999999) < (b.distYards or 999999)
-        end)
-    end
-
+    table.sort(results, function(a, b)
+        if nearby then
+            if a.nearbyGroup ~= b.nearbyGroup then return a.nearbyGroup < b.nearbyGroup end
+            if (a.distYards ~= nil) ~= (b.distYards ~= nil) then return a.distYards ~= nil end
+            if a.nearbyScore ~= b.nearbyScore then return a.nearbyScore > b.nearbyScore end
+        end
+        if a.eval.gphCopper ~= b.eval.gphCopper then return a.eval.gphCopper > b.eval.gphCopper end
+        if a.distYards ~= b.distYards then
+            return (a.distYards or math.huge) < (b.distYards or math.huge)
+        end
+        return a.mob.id < b.mob.id
+    end)
     return results
 end

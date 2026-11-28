@@ -10,6 +10,8 @@ function SettingsPanel:Create(parent)
     panel:SetSize(250, 232)
     panel:SetPoint("TOPLEFT", parent, "TOPRIGHT", 6, 0)
     panel:SetFrameStrata("DIALOG")
+    panel:SetClampedToScreen(true)
+    panel:EnableMouse(true)
     Theme:ApplyBackdrop(panel, Theme.Colors.bg, Theme.Colors.border, 1)
     panel:Hide()
 
@@ -51,7 +53,7 @@ function SettingsPanel:Create(parent)
         return box
     end
 
-    panel.priceBox = CreateInput(-36, "TSM Price Source (e.g. DBMarket, DBMinBuyout)")
+    panel.priceBox = CreateInput(-36, "TSM price source (e.g. DBMarket)")
 
     -- Clean side-by-side KPH and Min Drop % row
     local kphLbl = Theme:CreateFontString(panel, 10, Theme.Colors.muted, "LEFT")
@@ -73,7 +75,7 @@ function SettingsPanel:Create(parent)
 
     local minDropLbl = Theme:CreateFontString(panel, 10, Theme.Colors.muted, "LEFT")
     minDropLbl:SetPoint("TOPLEFT", 128, -82)
-    minDropLbl:SetText("Min Drop Rate (%)")
+    minDropLbl:SetText("Auction cutoff (%)")
 
     local minDropBox = CreateFrame("EditBox", nil, panel, "BackdropTemplate")
     minDropBox:SetSize(110, 22)
@@ -90,7 +92,8 @@ function SettingsPanel:Create(parent)
     -- Live KPH Toggle
     local liveBtn = Theme:CreateButton(panel, "Live KPH: OFF", 148, 22, function()
         GG.db.useLiveKPH = not GG.db.useLiveKPH
-        SettingsPanel:SyncFromDB()
+        GG.Pricing:ResetLiveKPH()
+        SettingsPanel:UpdateLiveButton()
         GG:RequestRefresh(0.05)
     end)
     liveBtn:SetPoint("TOPLEFT", 12, -132)
@@ -129,7 +132,11 @@ function SettingsPanel:SyncFromDB()
     self.frame.kphBox:SetText(tostring(GG.db.kph or 60))
     self.frame.minDropBox:SetText(string.format("%.2f", (GG.db.minDropRate or 0.005) * 100))
 
-    local isLive = GG.db.useLiveKPH and true or false
+    self:UpdateLiveButton()
+end
+
+function SettingsPanel:UpdateLiveButton()
+    local isLive = GG.db.useLiveKPH
     self.frame.liveBtn.label:SetText(isLive and "Live KPH: ON" or "Live KPH: OFF")
     GG.Theme:StyleButtonState(self.frame.liveBtn, isLive)
 end
@@ -164,17 +171,22 @@ function SettingsPanel:Save()
     GG.db.minDropRate = newDropPct / 100
 
     self.frame.statusText:SetTextColor(0.290, 0.871, 0.502, 1)
-    self.frame.statusText:SetText("Saved! Recalculating GPH...")
+    self.frame.statusText:SetText("Settings saved.")
+    GG.Pricing:InvalidatePriceCache()
     GG:RequestRefresh(0.05)
 end
 
 function SettingsPanel:Toggle()
     if not self.frame then return end
+    if GG.db.collapsed then
+        GG.db.collapsed = false
+        GG.UI:ApplyLayoutMode()
+    end
     if self.frame:IsShown() then
         self.frame:Hide()
     else
         self:SyncFromDB()
-        self.frame.statusText:SetText("")
+        self.frame.statusText:SetText("Drops below the auction cutoff use vendor prices. Enter 0% to include all drops.")
         self.frame:Show()
     end
 end

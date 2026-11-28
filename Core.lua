@@ -2,11 +2,11 @@
 local ADDON_NAME, GG = ...
 _G.GoldGrind = GG
 
-GG.VERSION = "1.0.0"
+GG.VERSION = "1.1.0"
+GG.IsSecret = issecretvalue or function() return false end
 
 -- Compatibility wrapper for Classic Era / WoW Forever item info API
 GG.GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-GG.GetItemIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 
 GG.DEFAULTS = {
     priceSource = "DBMarket",
@@ -17,8 +17,6 @@ GG.DEFAULTS = {
     compactMode = false,       -- false = expanded view, true = compact HUD (top 5)
     collapsed = false,
     shown = true,
-    levelDeltaBelow = 4,       -- Recommend mobs from (playerLevel - 4) to playerLevel
-    levelDeltaAbove = 0,
     window = {
         point = "CENTER",
         relativePoint = "CENTER",
@@ -53,8 +51,14 @@ function GG:Print(msg)
 end
 
 function GG:GetPlayerLevel()
+    if self._overrideLevel then return self._overrideLevel end
     local lvl = UnitLevel("player")
-    return (lvl and lvl > 0) and lvl or 1
+    return (not self.IsSecret(lvl) and lvl and lvl > 0) and lvl or 1
+end
+
+function GG:GetLevelRange()
+    local level = self:GetPlayerLevel()
+    return math.max(1, level - 4), level
 end
 
 -- Simple internal callback registry
@@ -82,9 +86,6 @@ function GG:RequestRefresh(delay)
     pendingRefresh = true
     C_Timer.After(delay or 0.2, function()
         pendingRefresh = false
-        if self.Pricing then
-            self.Pricing:InvalidatePriceCache()
-        end
         self:FireCallback("DATA_UPDATED")
     end)
 end
@@ -98,9 +99,6 @@ eventFrame:RegisterEvent("ZONE_CHANGED")
 eventFrame:RegisterEvent("ZONE_CHANGED_INDOORS")
 eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-eventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-
-local itemInfoQueued = false
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
@@ -110,14 +108,23 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         GoldGrindDB = CopyDefaults(GG.DEFAULTS, GoldGrindDB)
         GG.db = GoldGrindDB
 
-        if GG.Pricing and GG.Pricing.Init then GG.Pricing:Init() end
-        if GG.Location and GG.Location.Init then GG.Location:Init() end
+        eventFrame:UnregisterEvent("ADDON_LOADED")
+        local _, _, _, interface = GetBuildInfo()
+        local isForever = interface == 16001 or (WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
+        -- Forever exposes a public PARTY_KILL event. The unfiltered log is restricted there.
+        if isForever then
+            GG.Pricing.canTrackKills = pcall(eventFrame.RegisterEvent, eventFrame, "PARTY_KILL")
+        elseif type(CombatLogGetCurrentEventInfo) == "function" then
+            GG.Pricing.canTrackKills = pcall(eventFrame.RegisterEvent, eventFrame, "COMBAT_LOG_EVENT_UNFILTERED")
+        end
+        GG.Pricing:Init()
+        GG.Location:UpdatePlayerPosition()
         if GG.UI and GG.UI.Init then GG.UI:Init() end
         if GG.MinimapButton and GG.MinimapButton.Init then GG.MinimapButton:Init() end
 
         -- Periodic position & price refresh ticker (lightweight, every 5s when visible)
         GG._ticker = C_Timer.NewTicker(5, function()
-            if GG.db and GG.db.shown and not GG.db.collapsed then
+            if GG.db and GG.db.shown then
                 if GG.Location then GG.Location:UpdatePlayerPosition() end
                 GG:FireCallback("DATA_UPDATED")
             end
@@ -131,12 +138,14 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
 
     elseif event == "PLAYER_LEVEL_UP" then
         local newLevel = ...
-        GG._overrideLevel = newLevel
-        C_Timer.After(0.5, function()
-            GG._overrideLevel = nil
-            GG:RequestRefresh(0.1)
-        end)
-        GG:RequestRefresh(0.1)
+        if not GG.IsSecret(newLevel) and type(newLevel) == "number" then
+            GG._overrideLevel = newLevel
+            C_Timer.After(0.5, function()
+                if GG._overrideLevel == newLevel then GG._overrideLevel = nil end
+                GG:RequestRefresh()
+            end)
+        end
+        GG:RequestRefresh()
 
     elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_INDOORS" or event == "ZONE_CHANGED_NEW_AREA" then
         if GG.Location then GG.Location:UpdatePlayerPosition() end
@@ -144,13 +153,10 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
 
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         local itemID, success = ...
-        if success and not itemInfoQueued then
-            itemInfoQueued = true
-            C_Timer.After(0.8, function()
-                itemInfoQueued = false
-                GG:RequestRefresh(0.1)
-            end)
-        end
+        if success and GG.Pricing:OnItemInfoReceived(itemID) then GG:RequestRefresh() end
+
+    elseif event == "PARTY_KILL" then
+        GG.Pricing:RecordKill(...)
 
     elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
         if GG.Pricing and GG.Pricing.OnCombatLogEvent then
@@ -164,7 +170,7 @@ SLASH_GOLDGRIND1 = "/gg"
 SLASH_GOLDGRIND2 = "/goldgrind"
 
 SlashCmdList["GOLDGRIND"] = function(msg)
-    local cmd, arg = strsplit(" ", strtrim(msg or ""), 2)
+    local cmd = strsplit(" ", strtrim(msg or ""), 2)
     cmd = strlower(cmd or "")
 
     if cmd == "" or cmd == "toggle" then
@@ -196,7 +202,10 @@ SlashCmdList["GOLDGRIND"] = function(msg)
     elseif cmd == "debug" then
         local tsmStatus = (GG.Pricing and GG.Pricing:IsTSMAvailable()) and "|cFF4ADE80Connected|r" or "|cFFF87171Not Found (Vendor Fallback)|r"
         local tomtomStatus = (TomTom and TomTom.AddWaypoint) and "|cFF4ADE80Connected|r" or "|cFFFBBF24Not Found (Native/Map Fallback)|r"
-        local mapID, x, y = GG.Location and GG.Location:GetPlayerCoords()
+        GG.Location:UpdatePlayerPosition()
+        local mapID, x, y = GG.Location:GetPlayerCoords()
+        local kph, _, mode = GG.Pricing:GetEffectiveKPH()
+        GG:Print(string.format("Pace: %d KPH (%s)", kph, mode))
         GG:Print(string.format("Level: %d | TSM: %s | TomTom: %s", GG:GetPlayerLevel(), tsmStatus, tomtomStatus))
         GG:Print(string.format("MapID: %s | Coords: %s, %s | Mobs in DB: %d",
             tostring(mapID or "N/A"),

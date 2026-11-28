@@ -12,7 +12,6 @@ local MIN_WIDTH = 300
 local MIN_HEIGHT = 220
 
 local rowPool = {}
-local currentEntries = {}
 
 local function ShowMobTooltip(row)
     local entry = row.entry
@@ -27,7 +26,7 @@ local function ShowMobTooltip(row)
 
     GameTooltip:AddDoubleLine(
         mob.name,
-        string.format("Lv %d-%d", mob.minLevel, mob.maxLevel),
+        entry.levelText,
         0.910, 0.725, 0.286,
         0.75, 0.80, 0.88
     )
@@ -38,6 +37,7 @@ local function ShowMobTooltip(row)
     end
     local coordStr = entry.spawn and string.format("(%.1f, %.1f)", entry.spawn[1], entry.spawn[2]) or ""
     GameTooltip:AddDoubleLine(locLine, coordStr, 0.65, 0.70, 0.78, 0.65, 0.70, 0.78)
+    if entry.distYards then GameTooltip:AddLine(entry.distText .. " straight line", 0.65, 0.70, 0.78) end
 
     GameTooltip:AddLine(" ")
     local kphLabel = eval.isLiveKPH and string.format("Live %d KPH", eval.kph) or string.format("%d KPH", eval.kph)
@@ -50,19 +50,24 @@ local function ShowMobTooltip(row)
 
     if eval.breakdown and #eval.breakdown > 0 then
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("Top Value Drops:", 0.910, 0.725, 0.286)
+        GameTooltip:AddLine("Top drops by expected value per kill", 0.910, 0.725, 0.286)
         local maxItems = math.min(#eval.breakdown, 6)
         for i = 1, maxItems do
             local d = eval.breakdown[i]
             local tagColor = (d.tag == "TSM") and "|cFF4ADE80TSM|r" or "|cFFFBBF24Vend|r"
-            local left = string.format("  %s (%.1f%%)", d.name, d.rate * 100)
+            local amount = d.quantity ~= 1 and string.format(" ×%g", d.quantity) or ""
+            local left = string.format("  %s%s (%.2f%%)", d.name, amount, d.rate * 100)
             local right = string.format("%s [%s]", Theme:FormatGold(d.expected), tagColor)
             GameTooltip:AddDoubleLine(left, right, 0.88, 0.90, 0.94, 1, 1, 1)
         end
     end
 
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine("Left-click: Set waypoint  |  Shift-click: Open map", 0.48, 0.54, 0.64)
+    if eval.pending then GameTooltip:AddLine("Waiting for item data", 0.65, 0.70, 0.78) end
+    GameTooltip:AddLine("Click to navigate · Shift-click to open map", 0.48, 0.54, 0.64)
+    if TomTom and TomTom.AddWaypoint then
+        GameTooltip:AddLine("Alt-click to show spawn clusters with TomTom", 0.48, 0.54, 0.64)
+    end
     GameTooltip:Show()
 end
 
@@ -97,7 +102,7 @@ local function CreateMobRow(parent, index)
     -- Subline: Level + Zone/Subzone
     row.subText = Theme:CreateFontString(row, 10, Theme.Colors.muted, "LEFT")
     row.subText:SetPoint("BOTTOMLEFT", 28, 6)
-    row.subText:SetPoint("RIGHT", -78, 0)
+    row.subText:SetPoint("RIGHT", -65, 0)
 
     -- Distance pill (bottom right)
     row.distText = Theme:CreateFontString(row, 10, Theme.Colors.muted, "RIGHT")
@@ -120,7 +125,7 @@ local function CreateMobRow(parent, index)
 
     row:SetScript("OnClick", function(selfRow)
         if selfRow.entry and GG.Waypoints then
-            GG.Waypoints:SetWaypoint(selfRow.entry, IsShiftKeyDown())
+            GG.Waypoints:SetWaypoint(selfRow.entry, IsShiftKeyDown(), IsAltKeyDown())
         end
     end)
 
@@ -324,7 +329,7 @@ function UI:ResetPosition()
     if not self.frame then return end
     self.frame:ClearAllPoints()
     self.frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    self.frame:SetSize(360, 420)
+    self.frame:SetSize(GG.DEFAULTS.window.width, GG.DEFAULTS.window.height)
     self:ApplyLayoutMode()
     self:Show()
 end
@@ -373,31 +378,29 @@ function UI:Refresh()
     if not self.frame or not GG.db or not GG.Location then return end
 
     local Theme = GG.Theme
-    local playerLvl = GG._overrideLevel or GG:GetPlayerLevel()
-    local minLvl = math.max(1, playerLvl - (GG.db.levelDeltaBelow or 4))
-    local maxLvl = playerLvl + (GG.db.levelDeltaAbove or 0)
+    local minLvl, maxLvl = GG:GetLevelRange()
     self.levelBadge:SetText(string.format("Lv %d-%d", minLvl, maxLvl))
 
     local sortMode = GG.db.sortMode or "nearby"
     Theme:StyleButtonState(self.nearbyBtn, sortMode == "nearby")
     Theme:StyleButtonState(self.globalBtn, sortMode == "global")
 
-    -- Update TSM + KPH status badge
+    if not self.frame:IsShown() or GG.db.collapsed then return end
+
     local kph, isLive = GG.Pricing:GetEffectiveKPH()
-    local kphStr = isLive and ("|cFF4ADE80" .. kph .. "/hr|r") or (kph .. "/hr")
-    if GG.Pricing:IsTSMAvailable() then
-        self.statusBadge:SetText("|cFF4ADE80TSM|r · " .. kphStr)
-    else
-        self.statusBadge:SetText("|cFFFBBF24Vendor|r · " .. kphStr)
+    local currentEntries = GG.Location:GetRankedMobs(minLvl, maxLvl, kph, isLive)
+    local priceLabel = "|cFFFBBF24Vendor|r"
+    for _, entry in ipairs(currentEntries) do
+        if entry.eval.hasTSMPrices then
+            priceLabel = "|cFF4ADE80TSM|r"
+            break
+        end
     end
-
-    if GG.db.collapsed then return end
-
-    currentEntries = GG.Location:GetRankedMobs()
+    self.statusBadge:SetText(string.format("%s · %d KPH%s", priceLabel, kph, isLive and " live" or ""))
     local maxToShow = GG.db.compactMode and math.min(#currentEntries, COMPACT_MAX_ROWS) or #currentEntries
 
     if maxToShow == 0 then
-        self.emptyText:SetText(string.format("No mobs in DB for Lv %d-%d.\nExpand Data/Mobs.lua via tools/generate_db.py.", minLvl, maxLvl))
+        self.emptyText:SetText(string.format("No farms in the starter database for Lv %d-%d.", minLvl, maxLvl))
         self.emptyText:Show()
     else
         self.emptyText:Hide()
@@ -432,10 +435,7 @@ function UI:Refresh()
         row.nameText:SetText(entry.mob.name)
         row.gphText:SetText(Theme:FormatGold(entry.eval.gphCopper) .. "|cFF8F9CB3/hr|r")
 
-        local lvlStr = (entry.mob.minLevel == entry.mob.maxLevel)
-            and ("Lv " .. entry.mob.minLevel)
-            or string.format("Lv %d-%d", entry.mob.minLevel, entry.mob.maxLevel)
-        row.subText:SetText(lvlStr .. " · " .. entry.zoneName)
+        row.subText:SetText(entry.levelText .. " · " .. entry.zoneName)
 
         row.distText:SetText(entry.distText)
         if entry.sameZone then
@@ -445,19 +445,28 @@ function UI:Refresh()
         end
 
         row:Show()
+        if GameTooltip:IsOwned(row) then ShowMobTooltip(row) end
     end
 
     for i = maxToShow + 1, #rowPool do
-        rowPool[i]:Hide()
+        local row = rowPool[i]
+        if GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+        row.entry = nil
+        row:Hide()
     end
 
     self.scrollChild:SetHeight(math.max(1, maxToShow * ROW_HEIGHT))
+    local maxScroll = math.max(0, self.scrollChild:GetHeight() - self.scrollFrame:GetHeight())
+    if self.scrollFrame:GetVerticalScroll() > maxScroll then
+        self.scrollFrame:SetVerticalScroll(maxScroll)
+    end
 end
 
 function UI:Show()
     if not self.frame then return end
     GG.db.shown = true
     self.frame:Show()
+    GG.Location:UpdatePlayerPosition()
     self:Refresh()
 end
 
@@ -465,6 +474,9 @@ function UI:Hide()
     if not self.frame then return end
     GG.db.shown = false
     self.frame:Hide()
+    for _, row in ipairs(rowPool) do
+        if GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+    end
     if GG.SettingsPanel and GG.SettingsPanel.frame then
         GG.SettingsPanel.frame:Hide()
     end

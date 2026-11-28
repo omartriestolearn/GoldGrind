@@ -1,69 +1,46 @@
-# GoldGrind (WoW: Forever)
+# GoldGrind
 
-A sleek, minimalist **World of Warcraft: Forever** addon that recommends the highest **Gold Per Hour (GPH)** mobs to grind in real time using **TradeSkillMaster (TSM)** pricing, your character's current level (`playerLevel - 4` to `playerLevel`), and your live world position.
+GoldGrind is a World of Warcraft addon that ranks level-appropriate farms by estimated gold per hour. It targets **WoW: Forever (Interface 16001)** and includes a **Classic Era (11509)** interface entry.
 
----
+## Install
 
-## Features
+1. Copy the GoldGrind folder into World of Warcraft's _forever_/Interface/AddOns/ directory. On Classic Era use _classic_era_/Interface/AddOns/. The game should see AddOns/GoldGrind/GoldGrind.toc.
+2. Restart the game after a first install. If GoldGrind was already installed, replace the addon files and run /reload.
+3. Type /gg. Install the TradeSkillMaster build for your client and sync its price data to use auction pricing. TomTom is optional and adds a navigation arrow and multiple spawn pins. GoldGrind has no bundled library dependencies.
 
-- **Real-Time TSM Pricing:** Uses `TSM_API.GetCustomPriceValue` with your preferred price source (default `DBMarket`), automatically falling back to vendor sell price if TSM isn't installed or has no data.
-- **Smart Loot Valuation:** Values soulbound (`BoP`) and quest items at vendor price only, and filters out ultra-rare lottery drops (default `< 0.5%`, configurable) so GPH stays realistic.
-- **Manual or Live KPH:** Configure your expected Kills Per Hour (default `60`), or toggle **Live KPH** to dynamically compute your actual kill speed over a 15-minute rolling window.
-- **Dynamic Level Filtering:** Automatically tracks your level and shows mobs between `playerLevel - 4` and `playerLevel`.
-- **Location-Aware Modes:**
-  - **Best Nearby:** Prioritizes profitable mobs in your current zone and closest travel distance.
-  - **Best Global:** Ranks all eligible mobs worldwide purely by GPH.
-- **One-Click Waypoints:** Clicking any mob sets a **TomTom** waypoint (if installed), falls back to a **native WoW map pin**, or opens the World Map directly (`Shift-click` always opens the map to the zone).
-- **Sleek Dark UI:** Minimalist matte charcoal window with crisp 1px borders, warm gold accents, **Compact HUD** mode (top 5 mobs), rich hover loot breakdown tooltips, draggable/resizable frame, and a lightweight minimap button.
+## Read the estimates
 
----
+- **Best Nearby** shows your current zone first, then other zones and known overseas farms. Within each group, the score discounts GPH by straight-line distance when the client provides coordinates. **Best Global** sorts by GPH.
+- Recommendations cover levels L − 4 through L, starting at level 1. A row shows the eligible part of a mob's level range. Individual spawn clusters can still contain higher-level mobs.
+- Expected copper per kill is average raw coin plus the sum of each tracked item's drop chance × average stack size × unit value. GoldGrind multiplies that by your kills per hour (KPH). Estimates are gross and cover the included drops.
+- The default TSM price source is DBMarket. Missing prices use the vendor sell price. Bound and quest items use vendor prices, as do drops below the configurable auction cutoff (0.5% by default). Set it to 0% to include all auction prices.
+- **Live KPH** starts using your recorded pace after three readable creature kills and at least a minute of sampling. It uses up to the last 15 minutes, including idle time. While waiting for a sample or when the client restricts kill data, GoldGrind uses your configured pace. /gg debug shows the active mode.
+- Hover over a row for its location, coordinates, straight-line distance, and top drops. Click to navigate to the nearest listed spawn. Shift-click opens the zone map. Alt-click shows the listed spawn clusters with TomTom.
+- Drag the window by its header or resize the expanded view from the bottom right. **HUD** shows the top five farms. Right-click the minimap button to toggle the HUD. **Cfg** controls pricing and KPH. GoldGrind saves those settings and the window layout between sessions.
 
-## Installation
-
-1. Copy the entire `GoldGrind` folder into your WoW AddOns directory (e.g., `World of Warcraft\_classic_era_\Interface\AddOns\GoldGrind` or your *WoW: Forever* client's `Interface\AddOns\GoldGrind`).
-2. Launch the game or run `/reload`.
-3. **(Optional) Verify exact live Interface version:**
-   In-game, run:
-   ```text
-   /run print((select(4, GetBuildInfo())))
-   ```
-   If the printed number isn't `16001` or `11508`, add it to the `## Interface:` line in `GoldGrind.toc` so the client doesn't flag the addon as out of date.
-
----
-
-## Slash Commands
+## Commands
 
 | Command | Action |
-| :--- | :--- |
-| `/gg` | Toggle main window |
-| `/gg show` / `/gg hide` | Show or hide main window |
-| `/gg compact` | Toggle Compact HUD (top 5) vs. Expanded view |
-| `/gg nearby` / `/gg global` | Switch between Best Nearby and Best Global |
-| `/gg config` | Open the inline settings panel |
-| `/gg reset` | Reset window position and size to center |
-| `/gg debug` | Print level, TSM/TomTom status, map ID, and DB count |
+| --- | --- |
+| /gg | Toggle the window |
+| /gg show or /gg hide | Show or hide the window |
+| /gg compact | Toggle the five-row HUD |
+| /gg nearby or /gg global | Change the ranking mode |
+| /gg config | Open or close settings |
+| /gg reset | Reset position and size |
+| /gg debug | Show pace, current map and position, dependencies, and the farm count |
 
----
+## Update the farm data
 
-## Expanding the Mob Database
+The starter set contains 59 farms across Kalimdor and Eastern Kingdoms. It has at least one eligible farm at each character level from 1 through 60. NPC identities, levels, and representative spawn coordinates were checked against [QuestieDB's Forever NPC data](https://github.com/Questie/QuestieDB/blob/46d104c6a783afb088b25ff2fd335e04af51a266/data/Forever/foreverNpcDB.lua). Coin, vendor values, and a selection of direct creature drops use [CMaNGOS Classic-DB](https://github.com/cmangos/classic-db/tree/04bc47631b680b99cdfeee88488dafb5e871c207/Full_DB) as a baseline. Actual drops and prices can differ in Forever. The estimates omit tradeskill gathering from corpses, shared world drops, and conditional loot.
 
-The starter database in `Data/Mobs.lua` is compiled from `tools/mobs_source.json` and covers 45+ classic 1–60 grinding spots across Kalimdor and Eastern Kingdoms.
+Edit tools/mobs_source.json, then run python tools/generate_db.py with Python 3.10 or later. A drop's rate is a probability from 0 to 1. Optional quantity is the average stack when it drops and defaults to 1. Run python tools/generate_db.py --check to verify the committed Lua matches the JSON.
 
-To add new mobs or adjust *WoW: Forever*-specific drop rates:
-1. Edit `tools/mobs_source.json`.
-2. Recompile and validate with Python 3:
-   ```bash
-   python tools/generate_db.py
-   ```
-3. Run `/reload` in-game.
+## In-game checklist
 
----
-
-## In-Game Testing Checklist
-
-- [ ] **Addon Load:** Confirm `[GoldGrind] v1.0.0 loaded.` appears in chat with zero Lua errors (`/console scriptErrors 1`).
-- [ ] **TSM Connected:** Run `/gg debug` and verify `TSM: Connected` (or `Not Found (Vendor Fallback)` if testing without TSM).
-- [ ] **Level Filtering:** Confirm the header badge reads `Lv (L-4)-L` and only mobs in that range appear.
-- [ ] **Hover Tooltip:** Hover over a mob row and verify top drops, drop %, and `[TSM]` / `[Vend]` tags display cleanly.
-- [ ] **Waypoints:** Left-click a mob to set a TomTom/native waypoint; `Shift+Left-click` to open the World Map to its zone.
-- [ ] **Persistence:** Drag/resize the window, change a setting in `Cfg`, run `/reload`, and confirm position and settings persist.
+- [ ] Run /console scriptErrors 1, then /reload. Confirm the v1.1.0 load message appears and /gg opens.
+- [ ] Compare Best Nearby and Best Global in a starter zone. Move between spawn areas and level up to check that the distance and level range refresh.
+- [ ] With a synced TSM installation, inspect a row tooltip for TSM prices. Try an invalid price expression, then disable TSM and /reload to check vendor fallback.
+- [ ] Turn on Live KPH. Kill at least three creatures yourself or with your pet and allow at least a minute to elapse. Use /gg debug to check whether the client provides a live sample.
+- [ ] Test a click with and without TomTom. Verify that Shift-click opens the right map and that Alt-click shows several pins where TomTom and multiple spots are available.
+- [ ] Drag and resize the window, toggle HUD and collapse, change a setting, and /reload to check that the chosen layout and settings persist.

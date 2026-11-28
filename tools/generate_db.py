@@ -1,190 +1,203 @@
 #!/usr/bin/env python3
-"""
-GoldGrind Database Generator & Validator
-----------------------------------------
-Reads `mobs_source.json` (or a custom JSON path), validates all fields, strips
-zero-rate placeholder entries, and compiles `Data/Mobs.lua` for the addon.
-
-Usage:
-    python tools/generate_db.py
-    python tools/generate_db.py --validate
-    python tools/generate_db.py --input custom_mobs.json --output Data/Mobs.lua
-"""
-
+"""Validate tools/mobs_source.json and compile Data/Mobs.lua."""
 import argparse
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+ADDON_ROOT = SCRIPT_DIR.parent
 VALID_MAP_IDS = {
-    1411, 1412, 1413, 1417, 1418, 1419, 1420, 1421, 1422, 1423, 1424,
-    1425, 1426, 1427, 1428, 1429, 1430, 1431, 1432, 1433, 1434, 1435,
-    1436, 1437, 1438, 1439, 1440, 1441, 1442, 1443, 1444, 1445, 1446,
-    1447, 1448, 1449, 1451, 1452,
+    int(value)
+    for value in re.findall(r"^\s*\[(\d+)\]\s*=", (ADDON_ROOT / "Data/Zones.lua").read_text(encoding="utf-8"), re.M)
 }
 
 
-def lua_escape(value: str) -> str:
-    return (
-        value.replace("\\", "\\\\")
-        .replace('"', '\\"')
-        .replace("\n", "\\n")
-        .replace("\r", "")
-    )
+def is_integer(value):
+    return type(value) is int
 
 
-def validate_mobs(data: dict) -> list[str]:
-    errors: list[str] = []
-    if not isinstance(data, dict) or "mobs" not in data or not isinstance(data["mobs"], list):
-        return ["Root JSON must be an object containing a 'mobs' array."]
+def is_number(value):
+    return type(value) is int or (type(value) is float and math.isfinite(value))
 
-    seen_ids: set[int] = set()
-    for idx, mob in enumerate(data["mobs"]):
-        ctx = f"mobs[{idx}] ({mob.get('name', 'unnamed')})"
-        mob_id = mob.get("id")
-        if not isinstance(mob_id, int) or mob_id <= 0:
-            errors.append(f"{ctx}: 'id' must be a positive integer.")
-        elif mob_id in seen_ids:
-            errors.append(f"{ctx}: duplicate mob id {mob_id}.")
+
+def has_text(value):
+    return isinstance(value, str) and bool(value.strip()) and all(ord(char) >= 32 for char in value)
+
+
+def validate_mobs(data):
+    if not isinstance(data, dict) or not isinstance(data.get("mobs"), list) or not data["mobs"]:
+        return ["Root JSON must contain a non-empty 'mobs' array."]
+
+    errors = []
+    seen_mobs = set()
+    for index, mob in enumerate(data["mobs"]):
+        label = f"mobs[{index}]"
+        if not isinstance(mob, dict):
+            errors.append(f"{label}: expected an object.")
+            continue
+
+        if not has_text(mob.get("name")):
+            errors.append(f"{label}: name must be a non-empty string without control characters.")
+        if "subzone" in mob and not has_text(mob["subzone"]):
+            errors.append(f"{label}: subzone must be a non-empty string without control characters.")
+
+        npc = mob.get("id")
+        if not is_integer(npc) or npc <= 0:
+            errors.append(f"{label}: id must be a positive integer.")
+        elif npc in seen_mobs:
+            errors.append(f"{label}: duplicate mob id {npc}.")
         else:
-            seen_ids.add(mob_id)
+            seen_mobs.add(npc)
 
-        if not mob.get("name") or not isinstance(mob["name"], str):
-            errors.append(f"{ctx}: 'name' must be a non-empty string.")
-
-        min_lvl = mob.get("minLevel")
-        max_lvl = mob.get("maxLevel")
-        if not isinstance(min_lvl, int) or not isinstance(max_lvl, int):
-            errors.append(f"{ctx}: 'minLevel' and 'maxLevel' must be integers.")
-        elif not (1 <= min_lvl <= max_lvl <= 63):
-            errors.append(f"{ctx}: invalid level range {min_lvl}-{max_lvl}.")
+        low, high = mob.get("minLevel"), mob.get("maxLevel")
+        if not (is_integer(low) and is_integer(high) and 1 <= low <= high <= 63):
+            errors.append(f"{label}: expected an integer level range between 1 and 63.")
 
         map_id = mob.get("mapID")
-        if map_id not in VALID_MAP_IDS:
-            errors.append(f"{ctx}: unknown Classic uiMapID {map_id}.")
-
-        spawns = mob.get("spawns")
-        if not isinstance(spawns, list) or len(spawns) == 0:
-            errors.append(f"{ctx}: 'spawns' must be a non-empty list of [x, y] pairs.")
+        if not is_integer(map_id) or map_id not in VALID_MAP_IDS:
+            errors.append(f"{label}: unknown uiMapID {map_id!r}.")
+        points = mob.get("spawns")
+        if not isinstance(points, list) or not points:
+            errors.append(f"{label}: expected at least one spawn coordinate.")
         else:
-            for sp in spawns:
-                if (
-                    not isinstance(sp, list)
-                    or len(sp) != 2
-                    or not (0 <= sp[0] <= 100 and 0 <= sp[1] <= 100)
-                ):
-                    errors.append(f"{ctx}: invalid spawn coordinate {sp}.")
+            for point in points:
+                if not (isinstance(point, list) and len(point) == 2
+                        and all(is_number(n) and 0 <= n <= 100 for n in point)):
+                    errors.append(f"{label}: invalid spawn coordinate {point!r}.")
+
+        raw_copper = mob.get("rawCopper", 0)
+        if not is_integer(raw_copper) or raw_copper < 0:
+            errors.append(f"{label}: rawCopper must be a non-negative integer.")
 
         drops = mob.get("drops", [])
         if not isinstance(drops, list):
-            errors.append(f"{ctx}: 'drops' must be a list.")
-        else:
-            active_drops = 0
-            for d_idx, drop in enumerate(drops):
-                rate = drop.get("rate", 0)
-                if not isinstance(rate, (int, float)) or not (0 <= rate <= 1):
-                    errors.append(f"{ctx}.drops[{d_idx}]: rate must be in [0, 1], got {rate}.")
-                elif rate > 0:
-                    active_drops += 1
-                    if not isinstance(drop.get("id"), int) or drop["id"] <= 0:
-                        errors.append(f"{ctx}.drops[{d_idx}]: item 'id' must be a positive integer.")
-                    if not drop.get("name"):
-                        errors.append(f"{ctx}.drops[{d_idx}]: missing item 'name'.")
-            if active_drops == 0 and mob.get("rawCopper", 0) <= 0:
-                errors.append(f"{ctx}: mob has neither active drops nor rawCopper.")
+            errors.append(f"{label}: drops must be an array.")
+            continue
+
+        seen_items = set()
+        has_loot = False
+        for i, drop in enumerate(drops):
+            path = f"{label}.drops[{i}]"
+            if not isinstance(drop, dict):
+                errors.append(f"{path}: expected an object.")
+                continue
+
+            rate = drop.get("rate")
+            if not is_number(rate) or not 0 <= rate <= 1:
+                errors.append(f"{path}: rate must be a number between 0 and 1.")
+            elif rate == 0:
+                continue
+            else:
+                has_loot = True
+
+            item = drop.get("id")
+            if not is_integer(item) or item <= 0:
+                errors.append(f"{path}: id must be a positive integer.")
+            elif item in seen_items:
+                errors.append(f"{path}: duplicate item id {item}.")
+            else:
+                seen_items.add(item)
+
+            if not has_text(drop.get("name")):
+                errors.append(f"{path}: name must be a non-empty string without control characters.")
+            vendor = drop.get("vendor", 0)
+            if not is_integer(vendor) or vendor < 0:
+                errors.append(f"{path}: vendor must be a non-negative integer.")
+            quantity = drop.get("quantity", 1)
+            if not is_number(quantity) or quantity < 1:
+                errors.append(f"{path}: quantity must be at least 1.")
+            if "bop" in drop and not isinstance(drop["bop"], bool):
+                errors.append(f"{path}: bop must be a boolean.")
+
+        if not has_loot and raw_copper == 0:
+            errors.append(f"{label}: expected a positive drop rate or raw copper.")
 
     return errors
 
 
-def compile_lua(data: dict) -> str:
-    mobs = sorted(data["mobs"], key=lambda m: (m["minLevel"], m["maxLevel"], m["name"]))
+def lua_text(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def compile_lua(data):
+    mobs = sorted(data["mobs"], key=lambda m: (m["minLevel"], m["maxLevel"], m["name"], m["id"]))
     lines = [
         "-- GoldGrind: Compiled Mob & Loot Database",
-        "-- Auto-generated by tools/generate_db.py from tools/mobs_source.json",
-        "-- Edit tools/mobs_source.json and re-run tools/generate_db.py to update.",
+        "-- Edit tools/mobs_source.json and run tools/generate_db.py to update.",
         "local _, GG = ...",
         "",
         "GG.Mobs = {",
     ]
 
     for mob in mobs:
-        spawns_lua = ", ".join(f"{{ {sp[0]:.1f}, {sp[1]:.1f} }}" for sp in mob["spawns"])
-        subzone = lua_escape(mob.get("subzone", ""))
-        lines.append("    {")
-        lines.append(f'        id = {mob["id"]},')
-        lines.append(f'        name = "{lua_escape(mob["name"])}",')
-        lines.append(f'        minLevel = {mob["minLevel"]},')
-        lines.append(f'        maxLevel = {mob["maxLevel"]},')
-        lines.append(f'        mapID = {mob["mapID"]},')
-        if subzone:
-            lines.append(f'        subzone = "{subzone}",')
-        lines.append(f"        spawns = {{ {spawns_lua} }},")
-        lines.append(f'        rawCopper = {int(mob.get("rawCopper", 0))},')
-        lines.append("        drops = {")
+        lines.extend((
+            "    {",
+            f'        id = {mob["id"]},',
+            f'        name = {lua_text(mob["name"])},',
+            f'        minLevel = {mob["minLevel"]},',
+            f'        maxLevel = {mob["maxLevel"]},',
+            f'        mapID = {mob["mapID"]},',
+        ))
+        if "subzone" in mob:
+            lines.append(f'        subzone = {lua_text(mob["subzone"])},')
+        spawns = ", ".join(f"{{ {x}, {y} }}" for x, y in mob["spawns"])
+        lines.extend((
+            f"        spawns = {{ {spawns} }},",
+            f'        rawCopper = {mob.get("rawCopper", 0)},',
+            "        drops = {",
+        ))
 
-        active_drops = [d for d in mob.get("drops", []) if d.get("rate", 0) > 0]
-        for drop in active_drops:
-            bop_part = ", bop = true" if drop.get("bop") else ""
-            vendor = int(drop.get("vendor", 0))
+        for drop in mob.get("drops", []):
+            if drop["rate"] == 0:
+                continue
+            quantity = f', quantity = {drop["quantity"]}' if drop.get("quantity", 1) != 1 else ""
+            bind = ", bop = true" if drop.get("bop") else ""
             lines.append(
-                f'            {{ id = {drop["id"]}, name = "{lua_escape(drop["name"])}", '
-                f'rate = {drop["rate"]:.4f}, vendor = {vendor}{bop_part} }},'
+                f'            {{ id = {drop["id"]}, name = {lua_text(drop["name"])}, '
+                f'rate = {drop["rate"]}, vendor = {drop.get("vendor", 0)}{quantity}{bind} }},'
             )
 
-        lines.append("        },")
-        lines.append("    },")
+        lines.extend(("        },", "    },"))
 
-    lines.append("}")
-    lines.append("")
-    return "\n".join(lines)
+    return "\n".join((*lines, "}", ""))
 
 
-def main() -> int:
-    script_dir = Path(__file__).resolve().parent
-    addon_root = script_dir.parent
-
-    parser = argparse.ArgumentParser(description="Generate and validate GoldGrind Data/Mobs.lua")
-    parser.add_argument(
-        "--input",
-        type=Path,
-        default=script_dir / "mobs_source.json",
-        help="Path to source JSON file (default: tools/mobs_source.json)",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=addon_root / "Data" / "Mobs.lua",
-        help="Path to output Lua file (default: Data/Mobs.lua)",
-    )
-    parser.add_argument(
-        "--validate",
-        action="store_true",
-        help="Validate input JSON only without writing output.",
-    )
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=SCRIPT_DIR / "mobs_source.json")
+    parser.add_argument("--output", type=Path, default=ADDON_ROOT / "Data/Mobs.lua")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--validate", action="store_true", help="Validate the JSON without generating Lua.")
+    mode.add_argument("--check", action="store_true", help="Check that the generated Lua matches the JSON.")
     args = parser.parse_args()
 
-    with args.input.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    try:
+        data = json.loads(args.input.read_text(encoding="utf-8"))
+        errors = validate_mobs(data)
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            return 1
 
-    errors = validate_mobs(data)
-    if errors:
-        print(f"Validation failed with {len(errors)} error(s):", file=sys.stderr)
-        for err in errors:
-            print(f"  - {err}", file=sys.stderr)
+        print(f'Validated {len(data["mobs"])} farms.')
+        if args.validate:
+            return 0
+
+        lua = compile_lua(data)
+        if args.check:
+            if not args.output.is_file() or args.output.read_text(encoding="utf-8") != lua:
+                print(f"{args.output} is out of date. Run the generator to update it.", file=sys.stderr)
+                return 1
+            print("Generated Lua matches the source.")
+        else:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(lua, encoding="utf-8", newline="\n")
+            print(f"Generated {args.output}.")
+    except (OSError, ValueError) as err:
+        print(err, file=sys.stderr)
         return 1
-
-    mob_count = len(data["mobs"])
-    level_min = min(m["minLevel"] for m in data["mobs"])
-    level_max = max(m["maxLevel"] for m in data["mobs"])
-    print(f"Validated {mob_count} mobs (levels {level_min}-{level_max}) successfully.")
-
-    if args.validate:
-        return 0
-
-    lua_src = compile_lua(data)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(lua_src, encoding="utf-8")
-    print(f"Generated {args.output} ({len(lua_src):,} bytes).")
     return 0
 
 
